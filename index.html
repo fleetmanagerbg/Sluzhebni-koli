@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Служебни коли</title>
+  <style>
+    :root{
+      --green:#149447; --bg:#f2f4f7; --card:#fff; --muted:#6b7280;
+      --text:#1f2937; --danger:#e00000; --warn:#d97706; --line:#eef0f3;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text)}
+    header{position:sticky;top:0;z-index:10;background:white;height:74px;display:flex;align-items:center;gap:20px;padding:14px 18px;
+      box-shadow:0 2px 7px rgba(0,0,0,.18)}
+    header h1{font-size:28px;margin:0;color:var(--green);font-weight:800}
+    .back{font-size:36px;color:#45ad54;line-height:1}.home{margin-left:auto;font-size:32px;color:#aaa}
+    main{padding:18px 14px 90px;max-width:760px;margin:auto}
+    .toolbar{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+    input,select,button,textarea{font:inherit}
+    .search{flex:1;min-width:180px;border:1px solid #d7dbe2;border-radius:10px;padding:12px 14px;background:white}
+    .btn{border:0;border-radius:10px;padding:12px 14px;font-weight:800;background:var(--green);color:white}
+    .btn.secondary{background:#e5e7eb;color:#111827}
+    .card{background:var(--card);border:1px solid #d1d5db;border-radius:7px;margin:0 0 16px;overflow:hidden;
+      box-shadow:0 2px 5px rgba(0,0,0,.16)}
+    .cardTop{background:#f7f8fa;padding:18px 24px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1px solid #e5e7eb}
+    .name{font-size:25px;font-weight:850;margin-bottom:7px}
+    .km{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#737c8a;font-size:22px;font-weight:800;letter-spacing:1px}
+    .plate{border:3px solid #111;border-radius:6px;padding:9px 13px;font-size:22px;font-weight:900;letter-spacing:1px;background:white;color:#050505}
+    .rows{padding:18px 24px}
+    .row{display:grid;grid-template-columns:1fr auto;align-items:center;min-height:42px;border-bottom:1px solid var(--line);font-size:24px}
+    .row:last-child{border-bottom:0}
+    .label{color:#737b8a}
+    .date{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;color:#374151}
+    .expired,.soon{color:var(--danger);font-weight:900}
+    .soon{color:var(--warn)}
+    .small{font-size:18px;font-family:inherit;margin-left:5px}
+    .empty{text-align:center;color:#6b7280;padding:35px 10px}
+    .fab{position:fixed;right:18px;bottom:20px;width:58px;height:58px;border-radius:999px;background:var(--green);color:#fff;border:0;font-size:34px;box-shadow:0 5px 14px rgba(0,0,0,.25)}
+    dialog{width:min(680px,calc(100% - 18px));border:0;border-radius:14px;padding:0;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    dialog::backdrop{background:rgba(0,0,0,.35)}
+    .modalHead{padding:18px 18px 8px;font-size:24px;font-weight:850}
+    form{padding:0 18px 18px;display:grid;gap:10px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{font-size:13px;color:#6b7280;font-weight:700}
+    form input, form select, form textarea{width:100%;border:1px solid #d1d5db;border-radius:9px;padding:10px;margin-top:4px}
+    .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+    .lock{position:fixed;inset:0;z-index:999;background:linear-gradient(180deg,#f6f8fb,#e9edf3);display:flex;align-items:center;justify-content:center;padding:22px}
+    .lockBox{width:min(430px,100%);background:white;border:1px solid #d1d5db;border-radius:18px;padding:28px 22px;box-shadow:0 10px 35px rgba(0,0,0,.18);text-align:center}
+    .lockIcon{font-size:48px;margin-bottom:8px}
+    .lockBox h2{margin:0 0 8px;color:var(--green);font-size:28px}
+    .lockBox p{margin:0 0 18px;color:#6b7280}
+    .lockBox input{width:100%;border:1px solid #cfd5dd;border-radius:12px;padding:14px;font-size:20px;text-align:center}
+    .lockError{min-height:24px;color:var(--danger);font-weight:800;margin:10px 0 0}
+    .lockActions{display:grid;gap:10px;margin-top:12px}
+    .hidden{display:none!important}
+    @media(max-width:430px){header h1{font-size:24px}.name{font-size:21px}.plate{font-size:18px}.row{font-size:21px}.km{font-size:19px}.cardTop,.rows{padding-left:18px;padding-right:18px}}
+  </style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lockBox">
+    <div class="lockIcon">🔒</div>
+    <h2>Служебни коли</h2>
+    <p id="lockText">Въведи парола за достъп</p>
+    <input id="passwordInput" type="password" placeholder="Парола" autocomplete="current-password">
+    <div class="lockError" id="lockError"></div>
+    <div class="lockActions">
+      <button class="btn" id="loginBtn">Вход</button>
+      <button class="btn secondary hidden" id="setPasswordBtn">Запази парола</button>
+    </div>
+    <p style="font-size:13px;margin-top:16px">Паролата се пази само на това устройство.</p>
+  </div>
+</div>
+
+<header>
+  <div class="back">←</div>
+  <h1>Служебни коли</h1>
+  <div class="home">⌂</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <input class="search" id="q" placeholder="Търси кола или номер..." />
+    <button class="btn secondary" id="filterBtn">Проблемни</button>
+    <button class="btn secondary" id="logoutBtn">Изход</button>
+  </div>
+  <section id="list"></section>
+</main>
+
+<button class="fab" id="addBtn">+</button>
+
+<dialog id="dlg">
+  <div class="modalHead" id="dlgTitle">Добави кола</div>
+  <form id="carForm">
+    <input type="hidden" id="editId">
+    <div class="grid2">
+      <div><label>Марка и модел<input id="name" required placeholder="Dacia Dokker"></label></div>
+      <div><label>Рег. номер<input id="plate" required placeholder="CA2110TX"></label></div>
+    </div>
+    <div class="grid2">
+      <div><label>Километри<input id="km" type="number" required placeholder="300000"></label></div>
+      <div><label>Кой я кара<input id="driver" placeholder="Име на служител"></label></div>
+      <div><label>Статус<select id="status"><option>Свободна</option><option>Заета</option><option>В сервиз</option></select></label></div>
+    </div>
+    <div class="grid2">
+      <div><label>ГО до<input id="go" type="date"></label></div>
+      <div><label>Винетка до<input id="vignette" type="date"></label></div>
+      <div><label>ГТП до<input id="gtp" type="date"></label></div>
+      <div><label>Масло до<input id="oil" type="date"></label></div>
+    </div>
+    <div><label>Бележки<textarea id="notes" rows="2"></textarea></label></div>
+    <div class="actions">
+      <button type="button" class="btn secondary" id="deleteBtn">Изтрий</button>
+      <button type="button" class="btn secondary" id="cancelBtn">Отказ</button>
+      <button class="btn">Запази</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const PASS_KEY = "fleet_app_password_v1";
+const SESSION_KEY = "fleet_app_logged_v1";
+
+function showLockIfNeeded(){
+  const hasPass = localStorage.getItem(PASS_KEY);
+  const logged = sessionStorage.getItem(SESSION_KEY) === "yes";
+  if(logged && hasPass){ $("lock").classList.add("hidden"); return; }
+  $("lock").classList.remove("hidden");
+  if(!hasPass){
+    $("lockText").textContent = "Първо измисли и запази парола";
+    $("loginBtn").classList.add("hidden");
+    $("setPasswordBtn").classList.remove("hidden");
+    $("passwordInput").autocomplete = "new-password";
+  } else {
+    $("lockText").textContent = "Въведи парола за достъп";
+    $("loginBtn").classList.remove("hidden");
+    $("setPasswordBtn").classList.add("hidden");
+  }
+}
+function setPassword(){
+  const p = $("passwordInput").value.trim();
+  if(p.length < 4){ $("lockError").textContent = "Паролата трябва да е поне 4 символа."; return; }
+  localStorage.setItem(PASS_KEY, p);
+  sessionStorage.setItem(SESSION_KEY, "yes");
+  $("passwordInput").value = "";
+  $("lock").classList.add("hidden");
+}
+function login(){
+  const p = $("passwordInput").value;
+  if(p === localStorage.getItem(PASS_KEY)){
+    sessionStorage.setItem(SESSION_KEY, "yes");
+    $("passwordInput").value = "";
+    $("lock").classList.add("hidden");
+    $("lockError").textContent = "";
+  } else {
+    $("lockError").textContent = "Грешна парола.";
+  }
+}
+
+let cars = JSON.parse(localStorage.getItem("cars_bg_fleet_empty") || "[]");
+let problemOnly = false;
+function save(){localStorage.setItem("cars_bg_fleet", JSON.stringify(cars))}
+function bgDate(s){ if(!s) return "—"; const [y,m,d]=s.split("-"); return `${d}.${m}.${y.slice(2)}` }
+function daysLeft(s){ if(!s) return 99999; const today=new Date(); today.setHours(0,0,0,0); return Math.ceil((new Date(s)-today)/86400000) }
+function dateClass(s){ const d=daysLeft(s); if(d<0) return "expired"; if(d<=30) return "soon"; return "" }
+function suffix(s){ const d=daysLeft(s); if(d<0) return `<span class="small">(изтече!)</span>`; if(d<=30) return `<span class="small">(скоро)</span>`; return "" }
+function hasProblem(c){return ["go","vignette","gtp","oil"].some(k=>daysLeft(c[k])<=30)}
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  let data = cars.filter(c => (c.name+c.plate+c.status).toLowerCase().includes(q));
+  if(problemOnly) data = data.filter(hasProblem);
+  $("list").innerHTML = data.length ? data.map(c => `
+    <article class="card" onclick="openEdit('${c.id}')">
+      <div class="cardTop">
+        <div><div class="name">${escapeHtml(c.name)}</div><div class="km">${Number(c.km||0).toLocaleString("bg-BG").replace(/\s/g," ")} км</div>${c.driver ? `<div style="margin-top:7px;color:#6b7280;font-weight:800">👤 ${escapeHtml(c.driver)}</div>` : ""}</div>
+        <div class="plate">${escapeHtml(c.plate)}</div>
+      </div>
+      <div class="rows">${row("ГО", c.go)}${row("Винетка", c.vignette)}${row("ГТП", c.gtp)}${row("Масло", c.oil)}</div>
+    </article>`).join("") : `<div class="empty"><strong>Няма добавени коли</strong><br>Натисни зеления бутон „+“, за да добавиш първата служебна кола.</div>`;
+}
+function row(label,date){ const cls=dateClass(date); return `<div class="row"><div class="label">${label}</div><div class="date ${cls}">${bgDate(date)}${suffix(date)}</div></div>`}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+window.openEdit = id => {
+  const c = cars.find(x=>x.id===id);
+  $("dlgTitle").textContent = "Редакция на кола";
+  $("editId").value = c.id; $("name").value=c.name; $("plate").value=c.plate; $("km").value=c.km;
+  $("driver").value=c.driver||""; $("status").value=c.status||"Свободна"; $("go").value=c.go; $("vignette").value=c.vignette; $("gtp").value=c.gtp; $("oil").value=c.oil; $("notes").value=c.notes||"";
+  $("deleteBtn").style.display="inline-block"; $("dlg").showModal();
+}
+$("addBtn").onclick = () => {
+  $("dlgTitle").textContent = "Добави кола"; $("carForm").reset(); $("editId").value="";
+  $("deleteBtn").style.display="none"; $("dlg").showModal();
+}
+$("cancelBtn").onclick = () => $("dlg").close();
+$("deleteBtn").onclick = () => { const id=$("editId").value; cars=cars.filter(c=>c.id!==id); save(); render(); $("dlg").close(); }
+$("filterBtn").onclick = () => { problemOnly=!problemOnly; $("filterBtn").textContent=problemOnly?"Всички":"Проблемни"; render(); }
+$("q").oninput = render;
+$("carForm").onsubmit = e => {
+  e.preventDefault();
+  const car = {id:$("editId").value||crypto.randomUUID(), name:$("name").value, plate:$("plate").value.toUpperCase(), km:$("km").value,
+    driver:$("driver").value, status:$("status").value, go:$("go").value, vignette:$("vignette").value, gtp:$("gtp").value, oil:$("oil").value, notes:$("notes").value};
+  const i=cars.findIndex(c=>c.id===car.id); if(i>=0) cars[i]=car; else cars.unshift(car);
+  save(); render(); $("dlg").close();
+}
+$("setPasswordBtn").onclick = setPassword;
+$("loginBtn").onclick = login;
+$("passwordInput").addEventListener("keydown", e => { if(e.key === "Enter"){ localStorage.getItem(PASS_KEY) ? login() : setPassword(); }});
+$("logoutBtn").onclick = () => { sessionStorage.removeItem(SESSION_KEY); showLockIfNeeded(); };
+showLockIfNeeded();
+render();
+</script>
+</body>
+</html>
